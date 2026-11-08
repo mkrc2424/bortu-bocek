@@ -56,3 +56,6 @@ button{touch-action:manipulation}
 #dash{bottom:calc(26px + env(safe-area-inset-bottom,0px));width:104px;height:104px;font-size:18px}
 #ab{bottom:calc(142px + env(safe-area-inset-bottom,0px));width:88px;height:88px;font-size:13px;line-height:1.1}
 @media (max-height:480px){#dash{width:84px;height:84px;bottom:16px}#ab{width:72px;height:72px;bottom:110px}}
+#gl,#c{position:fixed;inset:0;width:100%;height:100%}
+#gl{display:none}
+#dash.w{opacity:.55}

@@ -38,7 +38,7 @@ function Game() {
     const mc = 60 + 40 * T.m;
     return { id: ++uid, x, y, vx: 0, vy: 0, r: T.r * K, m: T.m, col: T.col, acc: T.acc, sp: T.sp, hp: T.hp || 1,
       a: Math.random() * 6.28, cd: 0, dashT: 0, hornCd: 0, fall: 0, fe: 0, sc: 1, ph: Math.random() * 9, dead: false,
-      can: mc, mc, hf: 0, arm: 0, fly: 0, sup: 0, pu: '', put: 0, abCd: 0, lh: null, pid: null, nm: '', ax: 0, ay: 0, tg: null, tt: 0 };
+      can: mc, mc, hf: 0, arm: 0, fly: 0, sup: 0, pu: '', put: 0, abCd: 0, reach: ({ g: 2.3, p: 2.1, d: 1.6, o: 1.5, u: 1.5 })[T.sp] || 1.5, lh: null, pid: null, nm: '', ax: 0, ay: 0, tg: null, tt: 0 };
   }
   function kill(b) {
     const o = b.lh;
@@ -205,22 +205,23 @@ function Game() {
       const Aa = bs[i], Bb = bs[j];
       if (Aa.fall || Bb.fall || Aa.fly > 0 || Bb.fly > 0) continue;
       let nx = Bb.x - Aa.x, ny = Bb.y - Aa.y; const d = Math.hypot(nx, ny), rs = Aa.r + Bb.r;
-      if (d >= rs || d === 0) continue;
-      const ma = em(Aa), mb = em(Bb);
-      nx /= d; ny /= d; const ov = rs - d, ms = ma + mb;
+      if (d === 0) continue;
+      nx /= d; ny /= d;
+      /* Saldırı: boynuz/pençe/baş uzunluğu kadar menzil, yüze doğru bakan (yaklaşık 55 derece) hedefe vurur */
+      for (const [X, Y, s] of [[Aa, Bb, 1], [Bb, Aa, -1]]) {
+        if (X.hornCd > 0 || d > X.r * X.reach + Y.r * .6) continue;
+        if (Math.cos(X.a) * nx * s + Math.sin(X.a) * ny * s < .57) continue;
+        const str = X.hp * ps(X) * (X.dashT > 0 ? 2.4 : 1) * (X.put > 0 && X.pu === 'g' ? 1.8 : 1) * (X.sup > 0 ? 1.8 : 1);
+        const pw = 240 * K * str / em(Y);
+        Y.vx += nx * s * pw; Y.vy += ny * s * pw; X.vx -= nx * s * 70 * K; X.vy -= ny * s * 70 * K;
+        X.hornCd = .4; hurt(X, Y, nx * s, ny * s, str);
+        ev('fx', (Aa.x + Bb.x) / 2, (Aa.y + Bb.y) / 2, 1, X.dashT > 0 ? 1 : 0); ev('sh', X.dashT > 0 ? 9 : 4);
+      }
+      if (d >= rs) continue;
+      const ma = em(Aa), mb = em(Bb), ov = rs - d, ms = ma + mb;
       Aa.x -= nx * ov * mb / ms; Aa.y -= ny * ov * mb / ms; Bb.x += nx * ov * ma / ms; Bb.y += ny * ov * ma / ms;
       const rel = (Bb.vx - Aa.vx) * nx + (Bb.vy - Aa.vy) * ny;
       if (rel < 0) { const jj = -1.8 * rel / (1 / ma + 1 / mb); Aa.vx -= jj * nx / ma; Aa.vy -= jj * ny / ma; Bb.vx += jj * nx / mb; Bb.vy += jj * ny / mb; }
-      for (const [X, Y, s] of [[Aa, Bb, 1], [Bb, Aa, -1]]) {
-        const fc = Math.cos(X.a) * nx * s + Math.sin(X.a) * ny * s;
-        if (fc > .72 && X.hornCd <= 0) {
-          const str = X.hp * ps(X) * (X.dashT > 0 ? 2.4 : 1) * (X.put > 0 && X.pu === 'g' ? 1.8 : 1) * (X.sup > 0 ? 1.8 : 1);
-          const pw = 240 * K * str / em(Y);
-          Y.vx += nx * s * pw; Y.vy += ny * s * pw; X.vx -= nx * s * 70 * K; X.vy -= ny * s * 70 * K;
-          X.hornCd = .4; hurt(X, Y, nx * s, ny * s, str);
-          ev('fx', (Aa.x + Bb.x) / 2, (Aa.y + Bb.y) / 2, 1, X.dashT > 0 ? 1 : 0); ev('sh', X.dashT > 0 ? 9 : 4);
-        }
-      }
     }
     G.bs = G.bs.filter(b => !b.dead || b.pid);
     const humans = G.bs.filter(b => b.pid);
@@ -236,7 +237,7 @@ function Game() {
     u: G.pups.map(u => [Math.round(u.x), Math.round(u.y), u.k]),
     wb: G.webs.map(w => [Math.round(w.x), Math.round(w.y), Math.round(w.r), +w.l.toFixed(1)]),
     b: G.bs.map(b => [b.id, Math.round(b.x), Math.round(b.y), +b.a.toFixed(2), Math.round(b.vx), Math.round(b.vy), Math.round(100 * b.can / b.mc),
-      b.fall > 0 ? 1 : 0, b.fly > 0 ? 1 : 0, b.arm > 0 ? 1 : 0, b.put > 0 ? b.pu : '', b.dashT > 0 ? 1 : 0, b.hf > 0 ? 1 : 0, +b.sc.toFixed(2), Math.ceil(Math.max(0, b.abCd))]),
+      b.fall > 0 ? 1 : 0, b.fly > 0 ? 1 : 0, b.arm > 0 ? 1 : 0, b.put > 0 ? b.pu : '', b.dashT > 0 ? 1 : 0, b.hf > 0 ? 1 : 0, +b.sc.toFixed(2), Math.ceil(Math.max(0, b.abCd)), +Math.max(0, b.cd).toFixed(1)]),
     sc: [...G.roster.values()].map(e => [e.pid, e.nm, e.score]),
     ev: G.ev.splice(0)
   });

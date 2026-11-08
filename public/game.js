@@ -37,7 +37,8 @@ const name = () => ($('nick').value || 'Oyuncu').trim().slice(0, 12);
 try { const v = JSON.parse(localStorage.getItem('bb_ui') || '{}'); if (BUG[v.sp]) ui.sp = v.sp; if (ARENA[v.arena]) ui.arena = v.arena; if (MODES[v.mode]) ui.mode = v.mode; if (typeof v.nick === 'string') $('nick').value = v.nick.slice(0, 12); } catch (e) {}
 function save() { try { localStorage.setItem('bb_ui', JSON.stringify({ sp: ui.sp, arena: ui.arena, mode: ui.mode, nick: $('nick').value })); } catch (e) {} }
 $('nick').addEventListener('input', () => { save(); if (inRoom) send({ t: 'me', nm: name(), sp: ui.sp }); });
-const bi = id => `<img src="${icons[id] || (icons[id] = previewImg(id))}" alt="">`;
+const bi = id => `<img src="${icons[id] || (icons[id] = (window.R3 && R3.ready ? R3.preview(id) : previewImg(id)))}" alt="">`;
+window.addEventListener('r3ready', () => { for (const k in icons) delete icons[k]; menu(); });
 const sw = v => `<i class="sw" style="background:radial-gradient(circle,${v.c0},${v.c1})"></i>`;
 const em = v => `<span class="em">${v.e}</span>`;
 function menu() {
@@ -109,7 +110,7 @@ function startLocal() {
   myPid = 'p1'; save(); enterPlay();
 }
 function enterPlay() {
-  phase = 'play'; Music.set('game'); buf = []; meta = new Map(); metaVer = -1; fx = []; phases = new Map();
+  phase = 'play'; Music.set('game'); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); buf = []; meta = new Map(); metaVer = -1; fx = []; phases = new Map();
   $('ov').style.display = 'none'; $('dash').style.display = $('ab').style.display = 'block';
 }
 function showOver(v) {
@@ -162,7 +163,7 @@ function onMsg(m) {
 function build(sn) {
   return { s: sn.s, w: sn.w, h: sn.h, ar: sn.ar, g: sn.g, u: sn.u, wb: sn.wb, sc: sn.sc,
     b: sn.b.map(e => { const m = meta.get(e[0]); if (!m) return null;
-      return { id: e[0], x: e[1], y: e[2], a: e[3], vx: e[4], vy: e[5], can: e[6], fall: e[7], fly: e[8], arm: e[9], pu: e[10], dashT: e[11], hf: e[12], sc: e[13], abCd: e[14], sp: m.sp, col: m.col, r: m.r, nm: m.nm, pid: m.pid, ix: m.ix }; }).filter(Boolean) };
+      return { id: e[0], x: e[1], y: e[2], a: e[3], vx: e[4], vy: e[5], can: e[6], fall: e[7], fly: e[8], arm: e[9], pu: e[10], dashT: e[11], hf: e[12], sc: e[13], abCd: e[14], dcd: e[15] || 0, sp: m.sp, col: m.col, r: m.r, nm: m.nm, pid: m.pid, ix: m.ix }; }).filter(Boolean) };
 }
 function interp(now) {
   if (!buf.length) return null;
@@ -241,12 +242,13 @@ function frame(n) {
     for (const b of v.b) phases.set(b.id, (phases.get(b.id) || 0) + Math.hypot(b.vx, b.vy) * dt * .017 + dt * 2);
     $('hw').textContent = 'Dalga ' + v.w; $('hs').textContent = v.sc.map(s => s[1] + ' ' + s[2]).join(' · ');
     const me = v.b.find(b => b.pid === myPid);
-    if (me) { const r = me.abCd; $('ab').textContent = r > 0 ? r : BUG[me.sp].ab; $('ab').classList.toggle('w', r > 0); }
+    if (me) { const r = me.abCd; $('ab').textContent = r > 0 ? r : BUG[me.sp].ab; $('ab').classList.toggle('w', r > 0); $('dash').textContent = me.dcd > 0 ? me.dcd.toFixed(1) : 'Hamle'; $('dash').classList.toggle('w', me.dcd > 0); }
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.fillStyle = '#14200f'; ctx.fillRect(0, 0, W, H);
   const view = v || { h: 0, ar: ui.arena, g: [], u: [], wb: [], b: [] };
-  drawScene(ctx, view, { cx, cy, k, t: T, shake, fx, ph: phases, me: myPid });
+  const env = { cx, cy, k, t: T, shake, fx, ph: phases, me: myPid, W, H, dpr };
+  if (window.R3 && R3.ready) { ctx.clearRect(0, 0, W, H); R3.render(view, env); R3.overlay(ctx, view, env); }
+  else { ctx.fillStyle = '#14200f'; ctx.fillRect(0, 0, W, H); drawScene(ctx, view, env); }
   if (!joy && phase === 'play' && isTouch) { ctx.strokeStyle = 'rgba(243,233,198,.18)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(Math.max(JR + 24, W * .14), H - JR - 34, JR, 0, 7); ctx.stroke(); }
   if (joy && phase === 'play') {
     ctx.strokeStyle = 'rgba(243,233,198,.4)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(joy.sx, joy.sy, JR, 0, 7); ctx.stroke();
