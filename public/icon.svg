@@ -1,1 +1,132 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#14200f"/><circle cx="256" cy="256" r="190" fill="#c18a50"/><circle cx="256" cy="256" r="190" fill="none" stroke="#4a2c14" stroke-width="18"/><g stroke="#1b130b" stroke-width="14" stroke-linecap="round" fill="none"><path d="M200 240l-70-50M200 276l-76 36M236 300l-40 72M312 240l70-50M312 276l76 36M276 300l40 72"/></g><ellipse cx="256" cy="268" rx="84" ry="100" fill="#3fbf6a"/><ellipse cx="256" cy="176" rx="40" ry="34" fill="#3a2616"/><path d="M256 150l0-70M256 112l26-34M256 112l-26-34" stroke="#2a1c12" stroke-width="16" stroke-linecap="round" fill="none"/><path d="M256 190v160" stroke="#0004" stroke-width="6"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="46%" r="68%">
+      <stop offset="0" stop-color="#2b4220"/>
+      <stop offset=".6" stop-color="#121d0e"/>
+      <stop offset="1" stop-color="#060a05"/>
+    </radialGradient>
+    <linearGradient id="elytra" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7fe0a0"/>
+      <stop offset=".3" stop-color="#1f9a62"/>
+      <stop offset=".65" stop-color="#0d5e4a"/>
+      <stop offset="1" stop-color="#082a28"/>
+    </linearGradient>
+    <radialGradient id="bronze" cx="50%" cy="58%" r="58%">
+      <stop offset=".55" stop-color="#d8962e" stop-opacity="0"/>
+      <stop offset="1" stop-color="#e0a23a" stop-opacity=".75"/>
+    </radialGradient>
+    <linearGradient id="pron" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9be8b0"/>
+      <stop offset=".4" stop-color="#2a9a68"/>
+      <stop offset="1" stop-color="#0b3f35"/>
+    </linearGradient>
+    <linearGradient id="headG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3c2c1c"/>
+      <stop offset="1" stop-color="#120c07"/>
+    </linearGradient>
+    <radialGradient id="eye" cx="35%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#7a5a3a"/>
+      <stop offset="1" stop-color="#0c0704"/>
+    </radialGradient>
+    <filter id="b6" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="b3" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="b10" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="10"/></filter>
+
+    <path id="halfShape" d="M256 226 C220 222 176 230 166 256 C156 300 168 380 256 440 Z"/>
+    <clipPath id="halfClip"><use xlink:href="#halfShape"/></clipPath>
+    <clipPath id="bothClip">
+      <path d="M256 226 C220 222 176 230 166 256 C156 300 168 380 256 440 C344 380 356 300 346 256 C336 230 292 222 256 226 Z"/>
+    </clipPath>
+
+    <g id="half">
+      <use xlink:href="#halfShape" fill="url(#elytra)"/>
+      <g clip-path="url(#halfClip)" fill="none" stroke-linecap="round">
+        <g stroke="#04120f" stroke-opacity=".45" stroke-width="3">
+          <path d="M246 238 C240 300 242 380 254 430"/>
+          <path d="M228 238 C218 300 224 370 250 426"/>
+          <path d="M210 244 C198 300 208 360 240 418"/>
+          <path d="M192 252 C182 300 192 350 226 405"/>
+        </g>
+        <g stroke="#ffffff" stroke-opacity=".14" stroke-width="2" transform="translate(3 0)">
+          <path d="M246 238 C240 300 242 380 254 430"/>
+          <path d="M228 238 C218 300 224 370 250 426"/>
+          <path d="M210 244 C198 300 208 360 240 418"/>
+          <path d="M192 252 C182 300 192 350 226 405"/>
+        </g>
+      </g>
+    </g>
+
+    <g id="legL" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <!-- ön -->
+      <path d="M206 194 L150 160" stroke="#1a120b" stroke-width="14"/>
+      <path d="M150 160 L108 178" stroke="#1a120b" stroke-width="10"/>
+      <path d="M108 178 L86 160" stroke="#1a120b" stroke-width="5"/>
+      <path d="M206 192 L150 158" stroke="#5a4129" stroke-width="4"/>
+      <path d="M150 158 L108 176" stroke="#5a4129" stroke-width="3"/>
+      <!-- orta -->
+      <path d="M180 262 L120 240" stroke="#1a120b" stroke-width="14"/>
+      <path d="M120 240 L84 276" stroke="#1a120b" stroke-width="10"/>
+      <path d="M84 276 L66 296" stroke="#1a120b" stroke-width="5"/>
+      <path d="M180 260 L120 238" stroke="#5a4129" stroke-width="4"/>
+      <path d="M120 238 L84 274" stroke="#5a4129" stroke-width="3"/>
+      <!-- arka -->
+      <path d="M186 340 L130 356" stroke="#1a120b" stroke-width="15"/>
+      <path d="M130 356 L104 410" stroke="#1a120b" stroke-width="10"/>
+      <path d="M104 410 L96 438" stroke="#1a120b" stroke-width="5"/>
+      <path d="M186 338 L130 354" stroke="#5a4129" stroke-width="4"/>
+      <path d="M130 354 L104 408" stroke="#5a4129" stroke-width="3"/>
+      <g fill="#1a120b" stroke="none">
+        <circle cx="150" cy="160" r="6"/><circle cx="120" cy="240" r="6"/><circle cx="130" cy="356" r="7"/>
+      </g>
+    </g>
+
+    <path id="antL" d="M232 120 C212 108 198 90 190 62" fill="none" stroke="#2a1d12" stroke-width="6" stroke-dasharray="9 2.5"/>
+    <path id="mandL" d="M242 110 C232 106 226 96 230 84 C238 90 244 98 250 106 Z" fill="#241810"/>
+  </defs>
+
+  <!-- zemin -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <ellipse cx="256" cy="270" rx="170" ry="190" fill="#9be04a" opacity=".10" filter="url(#b10)"/>
+  <rect x="6" y="6" width="500" height="500" rx="106" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="2"/>
+
+  <!-- gölge -->
+  <ellipse cx="262" cy="452" rx="120" ry="14" fill="#000" opacity=".5" filter="url(#b6)"/>
+
+  <!-- bacaklar -->
+  <use xlink:href="#legL"/>
+  <use xlink:href="#legL" transform="translate(512 0) scale(-1 1)"/>
+
+  <!-- antenler ve çeneler -->
+  <use xlink:href="#antL"/>
+  <use xlink:href="#antL" transform="translate(512 0) scale(-1 1)"/>
+
+  <!-- kafa -->
+  <ellipse cx="256" cy="132" rx="36" ry="30" fill="url(#headG)"/>
+  <use xlink:href="#mandL"/>
+  <use xlink:href="#mandL" transform="translate(512 0) scale(-1 1)"/>
+  <ellipse cx="224" cy="130" rx="11" ry="14" fill="url(#eye)" transform="rotate(-18 224 130)"/>
+  <ellipse cx="288" cy="130" rx="11" ry="14" fill="url(#eye)" transform="rotate(18 288 130)"/>
+  <circle cx="221" cy="124" r="3.2" fill="#fff" opacity=".85"/>
+  <circle cx="285" cy="124" r="3.2" fill="#fff" opacity=".85"/>
+
+  <!-- elitra -->
+  <use xlink:href="#half"/>
+  <use xlink:href="#half" transform="translate(512 0) scale(-1 1)"/>
+  <path d="M256 226 C220 222 176 230 166 256 C156 300 168 380 256 440 C344 380 356 300 346 256 C336 230 292 222 256 226 Z" fill="url(#bronze)"/>
+  <g clip-path="url(#bothClip)">
+    <ellipse cx="214" cy="290" rx="20" ry="64" fill="#fff" opacity=".55" filter="url(#b6)" transform="rotate(8 214 290)"/>
+    <ellipse cx="300" cy="360" rx="10" ry="36" fill="#fff" opacity=".18" filter="url(#b3)" transform="rotate(-14 300 360)"/>
+    <path d="M166 256 C156 300 168 380 256 440 C344 380 356 300 346 256" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="14" filter="url(#b3)"/>
+  </g>
+  <path d="M256 226 C220 222 176 230 166 256 C156 300 168 380 256 440 C344 380 356 300 346 256 C336 230 292 222 256 226 Z" fill="none" stroke="#050f0c" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M256 228 L256 438" stroke="#050f0c" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- skutellum -->
+  <path d="M242 222 L270 222 L256 242 Z" fill="#0a3a30" stroke="#050f0c" stroke-width="2"/>
+
+  <!-- pronotum -->
+  <path d="M196 170 C202 148 310 148 316 170 C328 198 324 224 310 234 C280 242 232 242 202 234 C188 224 184 198 196 170 Z" fill="url(#pron)" stroke="#050f0c" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M256 154 L256 238" stroke="#05261f" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="226" cy="184" rx="22" ry="11" fill="#fff" opacity=".5" filter="url(#b3)" transform="rotate(-10 226 184)"/>
+  <path d="M202 232 C232 242 280 242 310 232" fill="none" stroke="#d9a03a" stroke-opacity=".55" stroke-width="3"/>
+</svg>
