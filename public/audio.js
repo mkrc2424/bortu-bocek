@@ -28,6 +28,8 @@ const Snd = (() => {
     pk: () => { tone(660, 660, .08, 'square', .16); tone(990, 990, .12, 'square', .16, .08); },
     fall: () => { tone(700, 70, .6, 'sine', .5); noise(.3, .12, 800, 150, .05); },
     wave: () => { [392, 494, 587].forEach((f, i) => tone(f, f, .16, 'triangle', .3, i * .13)); },
+    evt: () => { tone(110, 55, .5, 'sawtooth', .22); noise(.4, .15, 300, 80); },
+    won: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .22, 'triangle', .3, i * .12)); },
     over: () => { [392, 330, 262, 196].forEach((f, i) => tone(f, f * .98, .3, 'sawtooth', .2, i * .22)); }
   };
   return {

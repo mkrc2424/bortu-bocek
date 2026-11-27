@@ -84,6 +84,8 @@ function drawScene(ctx,V,E){
  g.strokeStyle=A.rim;g.lineWidth=Math.max(6,10*S);g.beginPath();g.arc(cx,cy,R0+5*S,0,7);g.stroke();
  for(const q of V.g){g.strokeStyle='#14200f';g.lineWidth=Math.max(10,16*S);g.beginPath();g.arc(cx,cy,R0+4*S,q[0]-q[1]/2,q[0]+q[1]/2);g.stroke();
   g.strokeStyle='rgba(255,90,60,.7)';g.lineWidth=3;g.setLineDash([8,8]);g.beginPath();g.arc(cx,cy,R0-2*S,q[0]-q[1]/2,q[0]+q[1]/2);g.stroke();g.setLineDash([])}
+ for(const q of (V.ob||[])){g.fillStyle='#6a6258';g.beginPath();g.arc(cx+q[0]*k,cy+q[1]*k,q[2]*k,0,7);g.fill()}
+ for(const q of (V.pt||[])){g.fillStyle=q[3]?'rgba(255,170,40,.5)':'#040201';g.beginPath();g.arc(cx+q[0]*k,cy+q[1]*k,q[2]*k,0,7);g.fill()}
  for(const u of V.u){const p=1+Math.sin(t*6)*.12,c=PU[u[2]]||PU.h,x=cx+u[0]*k,y=cy+u[1]*k;
   g.fillStyle=c.c;g.beginPath();g.arc(x,y,15*S*p,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke();
   g.font=Math.round(17*S+2)+'px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(c.e,x,y+1)}

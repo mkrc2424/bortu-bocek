@@ -2,11 +2,14 @@
    Dünya: sim birimi * 0.01 = 3D birimi. Arena yarıçapı = 10. Sim (x, y) -> 3D (x, z). */
 import * as THREE from 'three';
 import { GLTFLoader } from './lib/loaders/GLTFLoader.js';
+import { DEPTH, terrainMat, rimMat, createEnv, createHazards } from './biomes3d.js';
+import { Extra } from './beetles3d.js';
 
-const S = .01, RIM = 10, PUC = { h: 0xffd23f, g: 0xff6b4a, k: 0x5ec8ff, c: 0xff5a7a }, PUE = { h: '⚡', g: '💪', k: '🛡️', c: '❤' };
-const hgt = r => 1.7 * Math.pow(Math.min(r, RIM) / RIM, 1.8);
+const S = .01, RIM = 10, PUC = { h: 0xffd23f, g: 0xff6b4a, k: 0x5ec8ff, c: 0xff5a7a }, PUE = { h: '⚡', g: '💪', k: '🛡️', c: '❤', b: '💣', f: '❄', j: '🪙' };
+let depth = 1.7;
+const hgt = r => depth * Math.pow(Math.min(r, RIM) / RIM, 1.8);
 
-let renderer, scene, camera, envTex, dl, terrain, hole, rimG, ground, built = '', rimKey = '', size = '', pool = new Map();
+let hemi, env, HZ, renderer, scene, camera, envTex, dl, terrain, hole, rimG, ground, built = '', rimKey = '', size = '', pool = new Map();
 const cvs = document.getElementById('gl');
 const texCache = {}, pupM = [], webM = [], fxM = [];
 
@@ -49,10 +52,11 @@ function init() {
   eg.addColorStop(0, '#cfe3ff'); eg.addColorStop(.5, '#e9e2c8'); eg.addColorStop(1, '#3a2a18'); ex.fillStyle = eg; ex.fillRect(0, 0, 8, 128);
   const es = new THREE.Scene(); es.add(new THREE.Mesh(new THREE.SphereGeometry(40, 16, 16), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(ec), side: THREE.BackSide })));
   envTex = new THREE.PMREMGenerator(renderer).fromScene(es).texture; scene.environment = envTex;
-  scene.add(new THREE.HemisphereLight(0xdfeaff, 0x3a2a18, .55));
+  hemi = new THREE.HemisphereLight(0xdfeaff, 0x3a2a18, .55); scene.add(hemi);
   dl = new THREE.DirectionalLight(0xfff1d6, 2.2); dl.position.set(-6, 14, 7); dl.castShadow = true; dl.shadow.mapSize.set(1024, 1024);
   Object.assign(dl.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 40 }); dl.shadow.bias = -.0006; scene.add(dl);
   ground = new THREE.Mesh(new THREE.CircleGeometry(90, 48), new THREE.MeshStandardMaterial({ color: 0x1c2b13, roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.position.y = -.4; ground.receiveShadow = true; scene.add(ground);
+  env = createEnv(scene, renderer, { hemi, dl, ground }); HZ = createHazards(scene, hgt);
   // havuzlar
   const pg = new THREE.SphereGeometry(.38, 20, 14);
   for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(pg, new THREE.MeshStandardMaterial({ emissiveIntensity: 1.2, roughness: .3 })); m.visible = false; scene.add(m); pupM.push(m); }
@@ -62,14 +66,12 @@ function init() {
 }
 
 function buildTerrain(hr, key) {
-  const A = Sim.ARENA[key] || Sim.ARENA.k;
+  depth = DEPTH[key] || 1.7;
   for (const o of [terrain, hole]) if (o) { scene.remove(o); o.traverse(m => { if (m.geometry) m.geometry.dispose(); }); }
   const hh = Math.max(hr * S, .001), g = new THREE.RingGeometry(hh, RIM, 128, 40), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) p.setZ(i, hgt(Math.hypot(p.getX(i), p.getY(i))));
   g.rotateX(-Math.PI / 2); g.computeVertexNormals();
-  texCache[key] = texCache[key] || makeTex(key);
-  const mat = new THREE.MeshStandardMaterial({ map: texCache[key], roughness: key === 'b' ? .12 : key === 'c' ? 1 : .82, metalness: key === 'b' ? .05 : 0, envMapIntensity: key === 'b' ? 1.2 : .35, color: key === 'k' ? 0xd9b48a : 0xffffff });
-  terrain = new THREE.Mesh(g, mat); terrain.receiveShadow = true; scene.add(terrain);
+  terrain = new THREE.Mesh(g, terrainMat(key)); terrain.receiveShadow = true; scene.add(terrain);
   hole = new THREE.Group();
   if (hr * S > .05) {
     const dm = new THREE.MeshBasicMaterial({ color: 0x050302, side: THREE.DoubleSide }), y0 = hgt(hh);
@@ -79,12 +81,12 @@ function buildTerrain(hr, key) {
     hole.add(w, b, r);
   }
   scene.add(hole);
-  scene.fog.color.set(0x14200f);
 }
-function buildRim(gaps, key) {
+function buildRim(gaps, key, open) {
   if (rimG) { scene.remove(rimG); rimG.traverse(m => { if (m.geometry) m.geometry.dispose(); }); }
-  rimG = new THREE.Group(); const A = Sim.ARENA[key] || Sim.ARENA.k, TAU = Math.PI * 2;
-  const rm = new THREE.MeshStandardMaterial({ color: new THREE.Color(A.rim).multiplyScalar(key === 'b' ? 1 : 1.6), roughness: key === 'b' ? .2 : .9 });
+  rimG = new THREE.Group(); const TAU = Math.PI * 2;
+  if (open) { scene.add(rimG); return; }
+  const rm = rimMat(key);
   const gs = gaps.map(q => [((q[0] - q[1] / 2) % TAU + TAU) % TAU, q[1]]).sort((a, b) => a[0] - b[0]), h = hgt(RIM);
   const arcs = []; if (!gs.length) arcs.push([0, TAU]); else for (let i = 0; i < gs.length; i++) { const s = gs[i][0] + gs[i][1], e = (i + 1 < gs.length ? gs[i + 1][0] : gs[0][0] + TAU); if (e - s > .02) arcs.push([s, e]); }
   for (const [s, e] of arcs) {
@@ -117,7 +119,9 @@ function makeBeetle(sp, col, tint) {
     g.add(hip); legs.push({ hip, s, off, yaw0 });
   };
   const six = (hy, th, sh, r) => [.55, .05, -.5].forEach((x, i) => [-1, 1].forEach(s => leg(x, hy, s, [-.35, 0, .35][i], (i % 2) * Math.PI + (s > 0 ? Math.PI : 0), th, sh, r)));
-  if (sp === 'o') {
+  const C = { THREE, g, legs, ant, ent, shell, shade, dark, mesh, limb, sph, cone, cyl, V, eyes, antenna, leg, six };
+  if (Extra[sp]) Extra[sp](C);
+  else if (sp === 'o') {
     for (let i = 0; i < 4; i++) for (const s of [-1, 1]) leg(.5 - i * .26, .5, s, [-.65, -.2, .25, .7][i], (i % 2) * Math.PI + (s > 0 ? Math.PI : 0), [.5, .9], 1.0, .045);
     g.add(mesh(sph, shell, -.75, .6, 0, .9, .68, .72));
     for (let i = 0; i < 3; i++) g.add(mesh(sph, new THREE.MeshStandardMaterial({ color: 0xffe2a8, roughness: .5 }), -.45 - i * .38, .98 - i * .06, 0, .14, .04, .22 - i * .04));
@@ -168,6 +172,9 @@ function addFx(ent) {
   ent.ring = new THREE.Mesh(new THREE.TorusGeometry(1.35, .06, 8, 40), new THREE.MeshBasicMaterial({ color: 0xffd23f })); ent.ring.rotation.x = Math.PI / 2; ent.ring.position.y = .12; ent.ring.visible = false; g.add(ent.ring);
   ent.wings = []; const wm = new THREE.MeshStandardMaterial({ color: 0xe9f4ff, transparent: true, opacity: .55, roughness: .2, side: THREE.DoubleSide });
   for (const s of [-1, 1]) { const w = mesh(sph, wm, -.2, 1.0, s * 1.1, .95, .04, .35); w.visible = false; g.add(w); ent.wings.push({ w, s }); }
+  ent.stun = new THREE.Group(); for (let i = 0; i < 3; i++) ent.stun.add(mesh(sph, new THREE.MeshBasicMaterial({ color: 0xffe14a }), Math.cos(i * 2.09) * .8, 1.9, Math.sin(i * 2.09) * .8, .16)); ent.stun.visible = false; g.add(ent.stun);
+  ent.foe = new THREE.Mesh(new THREE.TorusGeometry(1.25, .05, 6, 40), new THREE.MeshBasicMaterial({ color: 0xe03a2a, transparent: true, opacity: .55 })); ent.foe.rotation.x = Math.PI / 2; ent.foe.position.y = .05; ent.foe.visible = false; g.add(ent.foe);
+  ent.boss = new THREE.Mesh(new THREE.TorusGeometry(1.7, .1, 8, 48), new THREE.MeshBasicMaterial({ color: 0xff2a1a })); ent.boss.rotation.x = Math.PI / 2; ent.boss.position.y = .08; ent.boss.visible = false; g.add(ent.boss);
 }
 const TPL = {};
 function fromGLB(sp, col, tp, tint) {
@@ -200,7 +207,10 @@ function updBeetle(ent, b, E) {
   for (const a of ent.ant) a.a.rotation.y = a.s * (.25 + Math.sin(t * 5 + a.s) * .15);
   if (ent.arms) for (const m of ent.arms) m.a.rotation.y = m.s * Math.sin(t * 3 + b.id) * .12;
   if (ent.ball) ent.ball.rotation.z = -(E.ph.get(b.id) || 0) * .6;
-  for (const m of ent.flash) { m.emissive.setRGB(1, .12, .08); m.emissiveIntensity = b.hf ? .9 : 0; }
+  const fl = b.fl | 0;
+  for (const m of ent.flash) { if (b.hf) { m.emissive.setRGB(1, .12, .08); m.emissiveIntensity = .9; } else if (fl & 4) { m.emissive.setRGB(1, .45, .05); m.emissiveIntensity = .5 + Math.sin(t * 20) * .25; } else if (fl & 2) { m.emissive.setRGB(.2, .9, .1); m.emissiveIntensity = .45 + Math.sin(t * 8) * .2; } else if (fl & 1) { m.emissive.setRGB(.3, .5, 1); m.emissiveIntensity = .4; } else m.emissiveIntensity = 0; }
+  ent.stun.visible = !!(fl & 1); if (fl & 1) ent.stun.rotation.y = t * 4; ent.foe.visible = !b.pid; ent.boss.visible = !!b.boss; ent.boss.rotation.z = t * .8;
+  if (ent.flap) for (const f of ent.flap) f.m.rotation.x = f.s * (.35 + Math.sin(t * 55) * .35);
   if (ent.glb) { ent.pivot.position.y = ent.base + Math.sin(ph * 1.2) * .03 * amp; ent.pivot.rotation.z = Math.sin(ph) * .05 * amp; if (ent.mixer) { ent.mixer.update(Math.min(.1, t - (ent.lt === undefined ? t : ent.lt)) * (.3 + amp * 2)); } ent.lt = t; }
   ent.shield.visible = !!b.arm; ent.ring.visible = !!b.pu || !!b.dashT; if (ent.ring.visible) ent.ring.material.color.setHex(b.pu ? PUC[b.pu] || 0xffd23f : 0xfff1aa);
   for (const w of ent.wings) { w.w.visible = !!b.fly; w.w.rotation.x = w.s * (.5 + Math.sin(t * 50) * .4); }
@@ -226,13 +236,12 @@ const R3 = {
   models: () => Object.keys(TPL),
   render(v, E) {
     const sz = E.W + 'x' + E.H + 'x' + E.cy; if (sz !== size) { size = sz; fitCamera(E.W, E.H, E.cy); }
-    const key = v.ar + '|' + v.h; if (key !== built) { built = key; buildTerrain(v.h, v.ar); rimKey = ''; }
-    const rk = v.ar + JSON.stringify(v.g); if (rk !== rimKey) { rimKey = rk; buildRim(v.g, v.ar); }
+    env.set(v.ar); const key = v.ar + '|' + v.h; if (key !== built) { built = key; buildTerrain(v.h, v.ar); rimKey = ''; }
+    const rk = v.ar + JSON.stringify(v.g) + (v.op ? 'o' : ''); if (rk !== rimKey) { rimKey = rk; buildRim(v.g, v.ar, !!v.op); }
     const seen = new Set();
     for (const b of v.b) { let e = pool.get(b.id); if (!e || e.sp !== b.sp || e.col !== b.col || e.glb !== !!TPL[b.sp]) { if (e) scene.remove(e.g); e = makeBeetle(b.sp, b.col, !b.pid); e.col = b.col; pool.set(b.id, e); scene.add(e.g); } seen.add(b.id); updBeetle(e, b, E); }
     for (const [id, e] of pool) if (!seen.has(id)) { scene.remove(e.g); pool.delete(id); }
-    pupM.forEach((m, i) => { const u = v.u[i]; m.visible = !!u; if (u) { const x = u[0] * S, z = u[1] * S; m.position.set(x, hgt(Math.hypot(x, z)) + .7 + Math.sin(E.t * 4 + i) * .12, z); m.material.color.setHex(PUC[u[2]]); m.material.emissive.setHex(PUC[u[2]]); } });
-    webM.forEach((m, i) => { const w = v.wb[i]; m.visible = !!w; if (w) { const x = w[0] * S, z = w[1] * S; m.position.set(x, hgt(Math.hypot(x, z)) + .05, z); m.scale.setScalar(w[2] * S); m.material.opacity = Math.min(1, w[3] / 1.5) * .85; } });
+    env.update(E.t); HZ.update(v, E.t);
     fxM.forEach((m, i) => { const f = E.fx[i]; m.visible = !!f; if (f) { const x = f.x * S, z = f.y * S, k = (.3 - f.l) / .3; m.position.set(x, hgt(Math.hypot(x, z)) + .25, z); m.scale.setScalar(.4 + k * 1.8 * f.z); m.material.opacity = f.l * 3; } });
     const s = E.shake * .03, bx = camera.position.x, by = camera.position.y;
     camera.position.x += (Math.random() - .5) * s; camera.position.y += (Math.random() - .5) * s; camera.updateMatrixWorld();
@@ -248,7 +257,7 @@ const R3 = {
       const pxu = Math.abs(sx(q) - sx(o)), w = Math.max(30, b.r * S * 2.4 * pxu), X = sx(p) - w / 2, Y = sy(p), qh = b.can / 100;
       ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(X - 1, Y - 1, w + 2, 7);
       ctx.fillStyle = qh > .6 ? '#6fd25a' : qh > .3 ? '#e6c53a' : '#e0483a'; ctx.fillRect(X, Y, w * qh, 5);
-      if (b.pid) { ctx.fillStyle = b.pid === E.me ? '#ffd966' : '#fff'; ctx.font = 'bold 13px Georgia,serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 3; ctx.strokeText(b.nm, sx(p), Y - 4); ctx.fillText(b.nm, sx(p), Y - 4); }
+      if (b.pid || b.boss) { ctx.fillStyle = b.boss ? '#ff7a6a' : b.pid === E.me ? '#ffd966' : '#fff'; ctx.font = 'bold 13px Georgia,serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 3; ctx.strokeText(b.nm, sx(p), Y - 4); ctx.fillText(b.nm, sx(p), Y - 4); }
     }
     ctx.font = '22px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const u of v.u) { const p = P(u[0], u[1], 1.5); ctx.fillText(PUE[u[2]] || '', sx(p), sy(p)); }

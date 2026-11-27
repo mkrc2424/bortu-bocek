@@ -59,3 +59,37 @@ button{touch-action:manipulation}
 #gl,#c{position:fixed;inset:0;width:100%;height:100%}
 #gl{display:none}
 #dash.w{opacity:.55}
+
+/* --- kampanya, mağaza, bölüm haritası --- */
+#coins{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:14px;z-index:6;padding:6px 12px;border-radius:999px;background:#1d2d16;border:2px solid #e3b52b;color:#ffe08a;font:bold 15px Georgia,serif}
+#res{display:flex;flex-direction:column;align-items:center;gap:10px}
+#resStars{font-size:46px;color:#ffd23f;letter-spacing:6px;text-shadow:0 3px 0 #0007}
+.cd small{font-size:10px;color:#c9bf9c}
+.cd.lock img{filter:grayscale(1) brightness(.6)}
+.mini:disabled{opacity:.4;cursor:default}
+.hint2{font-size:11px;color:#b9b08c;line-height:1.4;margin:4px 0}
+.ok{color:#8fd16a;font-size:13px}
+#shD{width:100%;max-width:430px;text-align:left}
+#shD h3{margin:6px 0 2px;color:#e9dca8;font-size:17px;letter-spacing:0;text-transform:none}
+#shD p{margin:4px 0;max-width:none;font-size:13px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin:6px 0}
+.stat{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#d9ceab}
+.stat b{color:#ffd23f;font-weight:normal;letter-spacing:2px}
+.ups{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.up{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}
+.pips{font-style:normal;color:#8fd16a;letter-spacing:3px}
+#shB{max-height:44vh;overflow:auto;justify-content:center;width:100%}
+.chap{width:100%;margin-bottom:8px}
+.chh{display:flex;align-items:center;gap:8px;font-size:12px;color:#e9dca8;margin-bottom:4px}
+.chh .sw{width:18px;height:18px;margin:0;border-radius:50%;display:inline-block;border:2px solid #0006}
+.chh small{margin-left:auto;color:#8fd16a;letter-spacing:2px}
+.lvrow{display:flex;gap:6px;justify-content:center}
+.lvb{width:54px;padding:6px 2px;border-radius:10px;border:2px solid #31462a;background:#1d2d16;color:#f3e9c6;font:bold 15px Georgia,serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
+.lvb small{font-size:9px;color:#ffd23f;font-weight:normal;letter-spacing:1px}
+.lvb.on{border-color:#8fd16a;background:#2f4a25}
+.lvb.lock{opacity:.5}
+.lvb.boss{border-color:#a8452a}
+.foes{display:flex;gap:4px;justify-content:center;margin:6px 0}
+.foes img{width:42px;height:42px}
+.panel>*{flex-shrink:0}
+#hud,#banner{text-shadow:0 1px 3px #000,0 0 10px #000b}

@@ -28,17 +28,25 @@
   <button id="infoBtn" aria-label="Bilgi">i</button>
   <button id="sndBtn" aria-label="Ses">🔊</button>
   <button id="musBtn" aria-label="Müzik">🎵</button>
+  <div id="coins" aria-label="Jeton"></div>
   <h1 id="t">Börtü Böcek</h1>
   <p id="sub"></p>
-  <input id="nick" maxlength="12" placeholder="Takma adın" aria-label="Takma ad" autocomplete="off">
-  <div class="row" id="pm"></div>
-  <div class="row" id="sel"></div>
-  <div id="on"><button class="mini" id="hb">+ Yeni oda kur</button><div id="rl"></div></div>
-  <p id="li"></p>
-  <p id="st"></p>
-  <div class="row"><button id="go">Başla</button><button class="mini" id="lv">Menü</button></div>
+  <div id="main">
+    <input id="nick" maxlength="12" placeholder="Takma adın" aria-label="Takma ad" autocomplete="off">
+    <div class="row" id="pm"></div>
+    <div class="row" id="sel"></div>
+    <div id="on"><button class="mini" id="hb">+ Yeni oda kur</button><div id="rl"></div></div>
+    <p id="li"></p>
+    <p id="st"></p>
+    <div class="row"><button id="go">Başla</button><button class="mini" id="lv">Menü</button></div>
+  </div>
+  <div id="res" hidden>
+    <div id="resStars"></div>
+    <p id="resTxt"></p>
+    <div class="row" id="resBtn"></div>
+  </div>
 </div></div>
-<div id="sheet" hidden><div class="panel"><h2 id="shT"></h2><div class="row" id="shB"></div><button class="mini" id="shX">Kapat</button></div></div>
+<div id="sheet" hidden><div class="panel"><h2 id="shT"></h2><div class="row" id="shB"></div><div id="shD"></div><div class="row" id="shA"></div><button class="mini" id="shX">Kapat</button></div></div>
 <div id="infoM" hidden><div class="panel wide"><h2>Bilgi</h2><div id="infoBody"></div><button class="mini" id="infoX">Kapat</button></div></div>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script src="config.js"></script>
